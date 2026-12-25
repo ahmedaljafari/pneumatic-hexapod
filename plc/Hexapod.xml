@@ -1,0 +1,3294 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0200">
+  <fileHeader companyName="" productName="CODESYS" productVersion="CODESYS V3.5 SP11 Patch 4" creationDateTime="2026-12-25T19:00:15.0872908" />
+  <contentHeader name="Hexapod.project" modificationDateTime="2026-12-25T19:00:14.9675164">
+    <coordinateInfo>
+      <fbd>
+        <scaling x="1" y="1" />
+      </fbd>
+      <ld>
+        <scaling x="1" y="1" />
+      </ld>
+      <sfc>
+        <scaling x="1" y="1" />
+      </sfc>
+    </coordinateInfo>
+    <addData>
+      <data name="http://www.3s-software.com/plcopenxml/projectinformation" handleUnknown="implementation">
+        <ProjectInformation />
+      </data>
+    </addData>
+  </contentHeader>
+  <types>
+    <dataTypes />
+    <pous />
+  </types>
+  <instances>
+    <configurations />
+  </instances>
+  <addData>
+    <data name="http://www.3s-software.com/plcopenxml/application" handleUnknown="implementation">
+      <resource name="Application">
+        <task name="MainTask" interval="PT0.02S" priority="1">
+          <pouInstance name="PRG_FluidSIM" typeName="">
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml" />
+            </documentation>
+          </pouInstance>
+          <pouInstance name="PLC_PRG" typeName="">
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml" />
+            </documentation>
+          </pouInstance>
+          <addData>
+            <data name="http://www.3s-software.com/plcopenxml/tasksettings" handleUnknown="implementation">
+              <TaskSettings KindOfTask="Cyclic" Interval="20" IntervalUnit="ms" WithinSPSTimeSlicing="true">
+                <Watchdog Enabled="false" TimeUnit="ms" Sensitivity="1" />
+              </TaskSettings>
+            </data>
+          </addData>
+        </task>
+        <globalVars name="GVL_Const" constant="true">
+          <variable name="MODE_STOPPED">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="0" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Operating modes</xhtml>
+            </documentation>
+          </variable>
+          <variable name="MODE_RUNNING">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="1" />
+            </initialValue>
+          </variable>
+          <variable name="MODE_STOPPING">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="2" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> puts every foot back to its neutral place, then stops</xhtml>
+            </documentation>
+          </variable>
+          <variable name="MODE_ALARM">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="3" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> all axes hold their position</xhtml>
+            </documentation>
+          </variable>
+          <variable name="GS_STAND">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="0" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Gait steps</xhtml>
+            </documentation>
+          </variable>
+          <variable name="GS_LIFT">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="10" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> the feet of one group go up, the others carry</xhtml>
+            </documentation>
+          </variable>
+          <variable name="GS_SWING">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="20" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> the raised feet go forward, the others push the body</xhtml>
+            </documentation>
+          </variable>
+          <variable name="GS_LOWER">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="30" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> the raised feet go down until each one touches the ground</xhtml>
+            </documentation>
+          </variable>
+          <variable name="GAIT_TRIPOD">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="1" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> 2 groups of 3 legs, fast</xhtml>
+            </documentation>
+          </variable>
+          <variable name="GAIT_PAIRS">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="2" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> 3 groups of 2 opposite legs</xhtml>
+            </documentation>
+          </variable>
+          <variable name="GAIT_WAVE">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="3" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> 6 groups of 1 leg, slow and most stable</xhtml>
+            </documentation>
+          </variable>
+          <variable name="NS_WALK">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="0" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Navigation states</xhtml>
+            </documentation>
+          </variable>
+          <variable name="NS_TURN">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="10" />
+            </initialValue>
+          </variable>
+          <variable name="AL_NONE">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="0" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Alarms, the first one is latched</xhtml>
+            </documentation>
+          </variable>
+          <variable name="AL_ESTOP">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="1" />
+            </initialValue>
+          </variable>
+          <variable name="AL_LIFT">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="2" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> foot does not leave the ground</xhtml>
+            </documentation>
+          </variable>
+          <variable name="AL_SWING">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="3" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> foot does not reach its target</xhtml>
+            </documentation>
+          </variable>
+          <variable name="AL_NO_GROUND">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="4" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> no contact down to the lowest position</xhtml>
+            </documentation>
+          </variable>
+          <variable name="AL_COLLISION">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="5" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> raised foot has hit something</xhtml>
+            </documentation>
+          </variable>
+          <variable name="AL_PRESSURE">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="6" />
+            </initialValue>
+          </variable>
+          <variable name="HIP_RADIUS">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="0.2" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Robot, m and rad. x forward, y left, z up, origin in the middle of the support plate.
+ Leg coordinates: A1 height, A2 distance from the hip, A3 swing angle</xhtml>
+            </documentation>
+          </variable>
+          <variable name="FOOT_RADIUS">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="0.3" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> neutral distance hip - foot</xhtml>
+            </documentation>
+          </variable>
+          <variable name="BODY_HEIGHT">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="0.42" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> support plate above the ground</xhtml>
+            </documentation>
+          </variable>
+          <variable name="PIVOT_R">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="0.03" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> fixed point of the pantograph, in front of the hip axis</xhtml>
+            </documentation>
+          </variable>
+          <variable name="PANTO">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="4.0" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> ratio of the pantograph: 10 mm at the cylinder = 40 mm at the foot</xhtml>
+            </documentation>
+          </variable>
+          <variable name="Z_LOW">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="-0.56" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> foot height at A1 = 0</xhtml>
+            </documentation>
+          </variable>
+          <variable name="R_IN">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="0.16" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> foot distance at A2 = 0</xhtml>
+            </documentation>
+          </variable>
+          <variable name="A1_MAX">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="90.0" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> mm</xhtml>
+            </documentation>
+          </variable>
+          <variable name="A2_MAX">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="70.0" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> mm</xhtml>
+            </documentation>
+          </variable>
+          <variable name="A3_MAX">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="35.0" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> degrees to both sides</xhtml>
+            </documentation>
+          </variable>
+          <variable name="LIFT_HEIGHT">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="0.13" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> foot above the neutral ground level</xhtml>
+            </documentation>
+          </variable>
+          <variable name="MAX_STEP">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="0.1" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> the camera reports only what is higher</xhtml>
+            </documentation>
+          </variable>
+          <variable name="LEG_ANGLE">
+            <type>
+              <array>
+                <dimension lower="1" upper="6" />
+                <baseType>
+                  <REAL />
+                </baseType>
+              </array>
+            </type>
+            <initialValue>
+              <arrayValue>
+                <value>
+                  <simpleValue value="0.5235988" />
+                </value>
+                <value>
+                  <simpleValue value="1.5707963" />
+                </value>
+                <value>
+                  <simpleValue value="2.6179939" />
+                </value>
+                <value>
+                  <simpleValue value="3.6651914" />
+                </value>
+                <value>
+                  <simpleValue value="4.712389" />
+                </value>
+                <value>
+                  <simpleValue value="5.7595865" />
+                </value>
+              </arrayValue>
+            </initialValue>
+          </variable>
+          <addData>
+            <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+              <InterfaceAsPlainText>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Codes and dimensions of the robot. Shared by the PLC program, the tests and the 3D view. *)
+VAR_GLOBAL CONSTANT
+    // Operating modes
+    MODE_STOPPED  : INT := 0;
+    MODE_RUNNING  : INT := 1;
+    MODE_STOPPING : INT := 2;    // puts every foot back to its neutral place, then stops
+    MODE_ALARM    : INT := 3;    // all axes hold their position
+
+    // Gait steps
+    GS_STAND      : INT := 0;
+    GS_LIFT       : INT := 10;   // the feet of one group go up, the others carry
+    GS_SWING      : INT := 20;   // the raised feet go forward, the others push the body
+    GS_LOWER      : INT := 30;   // the raised feet go down until each one touches the ground
+
+    // Gaits
+    GAIT_TRIPOD   : INT := 1;    // 2 groups of 3 legs, fast
+    GAIT_PAIRS    : INT := 2;    // 3 groups of 2 opposite legs
+    GAIT_WAVE     : INT := 3;    // 6 groups of 1 leg, slow and most stable
+
+    // Navigation states
+    NS_WALK       : INT := 0;
+    NS_TURN       : INT := 10;
+
+    // Alarms, the first one is latched
+    AL_NONE       : INT := 0;
+    AL_ESTOP      : INT := 1;
+    AL_LIFT       : INT := 2;    // foot does not leave the ground
+    AL_SWING      : INT := 3;    // foot does not reach its target
+    AL_NO_GROUND  : INT := 4;    // no contact down to the lowest position
+    AL_COLLISION  : INT := 5;    // raised foot has hit something
+    AL_PRESSURE   : INT := 6;
+
+    // Robot, m and rad. x forward, y left, z up, origin in the middle of the support plate.
+    // Leg coordinates: A1 height, A2 distance from the hip, A3 swing angle
+    HIP_RADIUS    : REAL := 0.2;
+    FOOT_RADIUS   : REAL := 0.3;     // neutral distance hip - foot
+    BODY_HEIGHT   : REAL := 0.42;    // support plate above the ground
+    PIVOT_R       : REAL := 0.03;    // fixed point of the pantograph, in front of the hip axis
+    PANTO         : REAL := 4.0;     // ratio of the pantograph: 10 mm at the cylinder = 40 mm at the foot
+    Z_LOW         : REAL := -0.56;   // foot height at A1 = 0
+    R_IN          : REAL := 0.16;    // foot distance at A2 = 0
+    A1_MAX        : REAL := 90.0;    // mm
+    A2_MAX        : REAL := 70.0;    // mm
+    A3_MAX        : REAL := 35.0;    // degrees to both sides
+
+    LIFT_HEIGHT   : REAL := 0.13;    // foot above the neutral ground level
+    MAX_STEP      : REAL := 0.1;     // the camera reports only what is higher
+    LEG_ANGLE     : ARRAY[1..6] OF REAL := [0.5235988, 1.5707963, 2.6179939, 3.6651914, 4.7123890, 5.7595865];
+END_VAR
+</xhtml>
+              </InterfaceAsPlainText>
+            </data>
+          </addData>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> Codes and dimensions of the robot. Shared by the PLC program, the tests and the 3D view. </xhtml>
+          </documentation>
+        </globalVars>
+        <globalVars name="GVL_HMI">
+          <variable name="xAuto">
+            <type>
+              <BOOL />
+            </type>
+            <initialValue>
+              <simpleValue value="TRUE" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> TRUE: the camera steers, FALSE: manual commands</xhtml>
+            </documentation>
+          </variable>
+          <variable name="iSetGait">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="1" />
+            </initialValue>
+          </variable>
+          <variable name="rCmdX">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="0.0" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> manual, -1..1: forward</xhtml>
+            </documentation>
+          </variable>
+          <variable name="rCmdY">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="0.0" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> left</xhtml>
+            </documentation>
+          </variable>
+          <variable name="rCmdTurn">
+            <type>
+              <REAL />
+            </type>
+            <initialValue>
+              <simpleValue value="0.0" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> counter-clockwise</xhtml>
+            </documentation>
+          </variable>
+          <variable name="iMode">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="0" />
+            </initialValue>
+          </variable>
+          <variable name="iAlarm">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="0" />
+            </initialValue>
+          </variable>
+          <variable name="iAlarmLeg">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="0" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> leg that caused the alarm, 0 = none</xhtml>
+            </documentation>
+          </variable>
+          <variable name="iPhases">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="0" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> completed gait phases</xhtml>
+            </documentation>
+          </variable>
+          <variable name="xBlocked">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> manual forward command suppressed by the camera</xhtml>
+            </documentation>
+          </variable>
+          <variable name="tStepLimit">
+            <type>
+              <TIME />
+            </type>
+            <initialValue>
+              <simpleValue value="TIME#3s0ms" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> longest time for one gait step</xhtml>
+            </documentation>
+          </variable>
+          <variable name="xSimulation">
+            <type>
+              <BOOL />
+            </type>
+            <initialValue>
+              <simpleValue value="TRUE" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> TRUE: PRG_Plant moves the robot</xhtml>
+            </documentation>
+          </variable>
+          <addData>
+            <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+              <InterfaceAsPlainText>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Commands and status. *)
+VAR_GLOBAL
+    xAuto       : BOOL := TRUE;    // TRUE: the camera steers, FALSE: manual commands
+    iSetGait    : INT := 1;
+    rCmdX       : REAL := 0.0;     // manual, -1..1: forward
+    rCmdY       : REAL := 0.0;     // left
+    rCmdTurn    : REAL := 0.0;     // counter-clockwise
+
+    iMode       : INT := 0;
+    iAlarm      : INT := 0;
+    iAlarmLeg   : INT := 0;        // leg that caused the alarm, 0 = none
+    iPhases     : INT := 0;        // completed gait phases
+    xBlocked    : BOOL;            // manual forward command suppressed by the camera
+    tStepLimit  : TIME := T#3S;    // longest time for one gait step
+
+    xSimulation : BOOL := TRUE;    // TRUE: PRG_Plant moves the robot
+END_VAR
+</xhtml>
+              </InterfaceAsPlainText>
+            </data>
+          </addData>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> Commands and status. </xhtml>
+          </documentation>
+        </globalVars>
+        <globalVars name="GVL_IO">
+          <variable name="I_Start">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Operator panel</xhtml>
+            </documentation>
+          </variable>
+          <variable name="I_Stop">
+            <type>
+              <BOOL />
+            </type>
+          </variable>
+          <variable name="I_Reset">
+            <type>
+              <BOOL />
+            </type>
+          </variable>
+          <variable name="I_EStopOK">
+            <type>
+              <BOOL />
+            </type>
+            <initialValue>
+              <simpleValue value="TRUE" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> normally closed, FALSE = pressed</xhtml>
+            </documentation>
+          </variable>
+          <variable name="S_PressureOK">
+            <type>
+              <BOOL />
+            </type>
+            <initialValue>
+              <simpleValue value="TRUE" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Sensors</xhtml>
+            </documentation>
+          </variable>
+          <variable name="S_Foot">
+            <type>
+              <array>
+                <dimension lower="1" upper="6" />
+                <baseType>
+                  <BOOL />
+                </baseType>
+              </array>
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> foot touches the ground</xhtml>
+            </documentation>
+          </variable>
+          <variable name="I_rA1">
+            <type>
+              <array>
+                <dimension lower="1" upper="6" />
+                <baseType>
+                  <REAL />
+                </baseType>
+              </array>
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> vertical cylinder, mm</xhtml>
+            </documentation>
+          </variable>
+          <variable name="I_rA2">
+            <type>
+              <array>
+                <dimension lower="1" upper="6" />
+                <baseType>
+                  <REAL />
+                </baseType>
+              </array>
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> radial slide, mm</xhtml>
+            </documentation>
+          </variable>
+          <variable name="I_rA3">
+            <type>
+              <array>
+                <dimension lower="1" upper="6" />
+                <baseType>
+                  <REAL />
+                </baseType>
+              </array>
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> swivel drive, degrees</xhtml>
+            </documentation>
+          </variable>
+          <variable name="I_rDist">
+            <type>
+              <array>
+                <dimension lower="1" upper="3" />
+                <baseType>
+                  <REAL />
+                </baseType>
+              </array>
+            </type>
+            <initialValue>
+              <arrayValue>
+                <value>
+                  <simpleValue value="9.0" />
+                </value>
+                <value>
+                  <simpleValue value="9.0" />
+                </value>
+                <value>
+                  <simpleValue value="9.0" />
+                </value>
+              </arrayValue>
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> camera: free distance left, ahead, right, m</xhtml>
+            </documentation>
+          </variable>
+          <variable name="Q_Enable">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> FALSE closes all valves</xhtml>
+            </documentation>
+          </variable>
+          <variable name="Q_rA1">
+            <type>
+              <array>
+                <dimension lower="1" upper="6" />
+                <baseType>
+                  <REAL />
+                </baseType>
+              </array>
+            </type>
+          </variable>
+          <variable name="Q_rA2">
+            <type>
+              <array>
+                <dimension lower="1" upper="6" />
+                <baseType>
+                  <REAL />
+                </baseType>
+              </array>
+            </type>
+          </variable>
+          <variable name="Q_rA3">
+            <type>
+              <array>
+                <dimension lower="1" upper="6" />
+                <baseType>
+                  <REAL />
+                </baseType>
+              </array>
+            </type>
+          </variable>
+          <variable name="Q_LampRun">
+            <type>
+              <BOOL />
+            </type>
+          </variable>
+          <variable name="Q_LampAlarm">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> flashing</xhtml>
+            </documentation>
+          </variable>
+          <addData>
+            <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+              <InterfaceAsPlainText>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Process image. On a real machine these variables are mapped to the I/O modules. *)
+VAR_GLOBAL
+    // Operator panel
+    I_Start      : BOOL;
+    I_Stop       : BOOL;
+    I_Reset      : BOOL;
+    I_EStopOK    : BOOL := TRUE;              // normally closed, FALSE = pressed
+
+    // Sensors
+    S_PressureOK : BOOL := TRUE;
+    S_Foot       : ARRAY[1..6] OF BOOL;       // foot touches the ground
+    I_rA1        : ARRAY[1..6] OF REAL;       // vertical cylinder, mm
+    I_rA2        : ARRAY[1..6] OF REAL;       // radial slide, mm
+    I_rA3        : ARRAY[1..6] OF REAL;       // swivel drive, degrees
+    I_rDist      : ARRAY[1..3] OF REAL := [9.0, 9.0, 9.0];   // camera: free distance left, ahead, right, m
+
+    // Actuators: setpoints for positioning axes with proportional valves
+    Q_Enable     : BOOL;                      // FALSE closes all valves
+    Q_rA1        : ARRAY[1..6] OF REAL;
+    Q_rA2        : ARRAY[1..6] OF REAL;
+    Q_rA3        : ARRAY[1..6] OF REAL;
+    Q_LampRun    : BOOL;
+    Q_LampAlarm  : BOOL;                      // flashing
+END_VAR
+</xhtml>
+              </InterfaceAsPlainText>
+            </data>
+          </addData>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> Process image. On a real machine these variables are mapped to the I/O modules. </xhtml>
+          </documentation>
+        </globalVars>
+        <globalVars name="GVL_Sim">
+          <variable name="xFltLift">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> vertical cylinder of leg 2 is stuck</xhtml>
+            </documentation>
+          </variable>
+          <variable name="xFltSwing">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> swivel drive of leg 3 is stuck</xhtml>
+            </documentation>
+          </variable>
+          <variable name="xFltFoot">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> contact sensor of leg 5 is dead</xhtml>
+            </documentation>
+          </variable>
+          <variable name="xFltPressure">
+            <type>
+              <BOOL />
+            </type>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> compressed air is missing</xhtml>
+            </documentation>
+          </variable>
+          <variable name="xPhaseOK">
+            <type>
+              <BOOL />
+            </type>
+            <initialValue>
+              <simpleValue value="TRUE" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Set by a pneumatic simulation: FALSE holds the gait in its current step</xhtml>
+            </documentation>
+          </variable>
+          <variable name="WORLD_N">
+            <type>
+              <INT />
+            </type>
+            <initialValue>
+              <simpleValue value="8" />
+            </initialValue>
+            <documentation>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml"> Obstacles: rectangles in the world, m. 1..4 walls, 5..6 plates to climb, 7..8 blocks to avoid</xhtml>
+            </documentation>
+          </variable>
+          <variable name="arX0">
+            <type>
+              <array>
+                <dimension lower="1" upper="8" />
+                <baseType>
+                  <REAL />
+                </baseType>
+              </array>
+            </type>
+            <initialValue>
+              <arrayValue>
+                <value>
+                  <simpleValue value="-1.6" />
+                </value>
+                <value>
+                  <simpleValue value="-1.6" />
+                </value>
+                <value>
+                  <simpleValue value="-1.6" />
+                </value>
+                <value>
+                  <simpleValue value="6.0" />
+                </value>
+                <value>
+                  <simpleValue value="1.1" />
+                </value>
+                <value>
+                  <simpleValue value="3.2" />
+                </value>
+                <value>
+                  <simpleValue value="3.6" />
+                </value>
+                <value>
+                  <simpleValue value="0.9" />
+                </value>
+              </arrayValue>
+            </initialValue>
+          </variable>
+          <variable name="arX1">
+            <type>
+              <array>
+                <dimension lower="1" upper="8" />
+                <baseType>
+                  <REAL />
+                </baseType>
+              </array>
+            </type>
+            <initialValue>
+              <arrayValue>
+                <value>
+                  <simpleValue value="6.1" />
+                </value>
+                <value>
+                  <simpleValue value="6.1" />
+                </value>
+                <value>
+                  <simpleValue value="-1.5" />
+                </value>
+                <value>
+                  <simpleValue value="6.1" />
+                </value>
+                <value>
+                  <simpleValue value="2.0" />
+                </value>
+                <value>
+                  <simpleValue value="4.4" />
+                </value>
+                <value>
+                  <simpleValue value="4.2" />
+                </value>
+                <value>
+                  <simpleValue value="1.5" />
+                </value>
+              </arrayValue>
+            </initialValue>
+          </variable>
+          <variable name="arY0">
+            <type>
+              <array>
+                <dimension lower="1" upper="8" />
+                <baseType>
+                  <REAL />
+                </baseType>
+              </array>
+            </type>
+            <initialValue>
+              <arrayValue>
+                <value>
+                  <simpleValue value="-3.1" />
+                </value>
+                <value>
+                  <simpleValue value="3.0" />
+                </value>
+                <value>
+                  <simpleValue value="-3.1" />
+                </value>
+                <value>
+                  <simpleValue value="-3.1" />
+                </value>
+                <value>
+                  <simpleValue value="-0.9" />
+                </value>
+                <value>
+                  <simpleValue value="-2.3" />
+                </value>
+                <value>
+                  <simpleValue value="0.45" />
+                </value>
+                <value>
+                  <simpleValue value="1.7" />
+                </value>
+              </arrayValue>
+            </initialValue>
+          </variable>
+          <variable name="arY1">
+            <type>
+              <array>
+                <dimension lower="1" upper="8" />
+                <baseType>
+                  <REAL />
+                </baseType>
+              </array>
+            </type>
+            <initialValue>
+              <arrayValue>
+                <value>
+                  <simpleValue value="-3.0" />
+                </value>
+                <value>
+                  <simpleValue value="3.1" />
+                </value>
+                <value>
+                  <simpleValue value="3.1" />
+                </value>
+                <value>
+                  <simpleValue value="3.1" />
+                </value>
+                <value>
+                  <simpleValue value="0.9" />
+                </value>
+                <value>
+                  <simpleValue value="-1.5" />
+                </value>
+                <value>
+                  <simpleValue value="1.2" />
+                </value>
+                <value>
+                  <simpleValue value="2.2" />
+                </value>
+              </arrayValue>
+            </initialValue>
+          </variable>
+          <variable name="arH">
+            <type>
+              <array>
+                <dimension lower="1" upper="8" />
+                <baseType>
+                  <REAL />
+                </baseType>
+              </array>
+            </type>
+            <initialValue>
+              <arrayValue>
+                <value>
+                  <simpleValue value="0.35" />
+                </value>
+                <value>
+                  <simpleValue value="0.35" />
+                </value>
+                <value>
+                  <simpleValue value="0.35" />
+                </value>
+                <value>
+                  <simpleValue value="0.35" />
+                </value>
+                <value>
+                  <simpleValue value="0.08" />
+                </value>
+                <value>
+                  <simpleValue value="0.06" />
+                </value>
+                <value>
+                  <simpleValue value="0.45" />
+                </value>
+                <value>
+                  <simpleValue value="0.45" />
+                </value>
+              </arrayValue>
+            </initialValue>
+          </variable>
+          <addData>
+            <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+              <InterfaceAsPlainText>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Fault injection and the obstacles of the test area. *)
+VAR_GLOBAL
+    xFltLift     : BOOL;     // vertical cylinder of leg 2 is stuck
+    xFltSwing    : BOOL;     // swivel drive of leg 3 is stuck
+    xFltFoot     : BOOL;     // contact sensor of leg 5 is dead
+    xFltPressure : BOOL;     // compressed air is missing
+
+    // Set by a pneumatic simulation: FALSE holds the gait in its current step
+    xPhaseOK     : BOOL := TRUE;
+
+    // Obstacles: rectangles in the world, m. 1..4 walls, 5..6 plates to climb, 7..8 blocks to avoid
+    WORLD_N      : INT := 8;
+    arX0         : ARRAY[1..8] OF REAL := [-1.6, -1.6, -1.6, 6.0, 1.1, 3.2, 3.6, 0.9];
+    arX1         : ARRAY[1..8] OF REAL := [6.1, 6.1, -1.5, 6.1, 2.0, 4.4, 4.2, 1.5];
+    arY0         : ARRAY[1..8] OF REAL := [-3.1, 3.0, -3.1, -3.1, -0.9, -2.3, 0.45, 1.7];
+    arY1         : ARRAY[1..8] OF REAL := [-3.0, 3.1, 3.1, 3.1, 0.9, -1.5, 1.2, 2.2];
+    arH          : ARRAY[1..8] OF REAL := [0.35, 0.35, 0.35, 0.35, 0.08, 0.06, 0.45, 0.45];
+END_VAR
+</xhtml>
+              </InterfaceAsPlainText>
+            </data>
+          </addData>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> Fault injection and the obstacles of the test area. </xhtml>
+          </documentation>
+        </globalVars>
+        <globalVars name="GVL_FluidSIM">
+          <variable name="bFromFluid1">
+            <type>
+              <BYTE />
+            </type>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                <Attributes>
+                  <Attribute Name="symbol" Value="readwrite" />
+                </Attributes>
+              </data>
+            </addData>
+          </variable>
+          <variable name="bFromFluid2">
+            <type>
+              <BYTE />
+            </type>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                <Attributes>
+                  <Attribute Name="symbol" Value="readwrite" />
+                </Attributes>
+              </data>
+            </addData>
+          </variable>
+          <variable name="bToFluid1">
+            <type>
+              <BYTE />
+            </type>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                <Attributes>
+                  <Attribute Name="symbol" Value="read" />
+                </Attributes>
+              </data>
+            </addData>
+          </variable>
+          <variable name="bToFluid2">
+            <type>
+              <BYTE />
+            </type>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                <Attributes>
+                  <Attribute Name="symbol" Value="read" />
+                </Attributes>
+              </data>
+            </addData>
+          </variable>
+          <addData>
+            <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+              <InterfaceAsPlainText>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Link to FluidSIM over OPC. One bit per signal, see PRG_FluidSIM. *)
+VAR_GLOBAL
+    {attribute 'symbol' := 'readwrite'}
+    bFromFluid1 : BYTE;
+    {attribute 'symbol' := 'readwrite'}
+    bFromFluid2 : BYTE;
+    {attribute 'symbol' := 'read'}
+    bToFluid1   : BYTE;
+    {attribute 'symbol' := 'read'}
+    bToFluid2   : BYTE;
+END_VAR
+</xhtml>
+              </InterfaceAsPlainText>
+            </data>
+          </addData>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> Link to FluidSIM over OPC. One bit per signal, see PRG_FluidSIM. </xhtml>
+          </documentation>
+        </globalVars>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+            <pou name="FB_Gait" pouType="functionBlock">
+              <interface>
+                <inputVars>
+                  <variable name="xEnable">
+                    <type>
+                      <BOOL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> FALSE freezes the gait</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="xWalk">
+                    <type>
+                      <BOOL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> FALSE: return to the neutral stance and stand</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="iGait">
+                    <type>
+                      <INT />
+                    </type>
+                  </variable>
+                  <variable name="rDirX">
+                    <type>
+                      <REAL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> -1..1</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="rDirY">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rTurn">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="arFx">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> measured positions</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="arFy">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                  </variable>
+                  <variable name="arFz">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                  </variable>
+                </inputVars>
+                <outputVars>
+                  <variable name="arX">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> setpoints</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="arY">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                  </variable>
+                  <variable name="arZ">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                    <initialValue>
+                      <arrayValue>
+                        <value>
+                          <simpleValue value="-0.42" />
+                        </value>
+                        <value>
+                          <simpleValue value="-0.42" />
+                        </value>
+                        <value>
+                          <simpleValue value="-0.42" />
+                        </value>
+                        <value>
+                          <simpleValue value="-0.42" />
+                        </value>
+                        <value>
+                          <simpleValue value="-0.42" />
+                        </value>
+                        <value>
+                          <simpleValue value="-0.42" />
+                        </value>
+                      </arrayValue>
+                    </initialValue>
+                  </variable>
+                  <variable name="iStep">
+                    <type>
+                      <INT />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="0" />
+                    </initialValue>
+                  </variable>
+                  <variable name="iGroup">
+                    <type>
+                      <INT />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="1" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> group that is or was raised last</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="iGroups">
+                    <type>
+                      <INT />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="2" />
+                    </initialValue>
+                  </variable>
+                  <variable name="axSwing">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <BOOL />
+                        </baseType>
+                      </array>
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> leg belongs to the raised group</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="xPhase">
+                    <type>
+                      <BOOL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> one scan: a group has landed</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="iAlarm">
+                    <type>
+                      <INT />
+                    </type>
+                  </variable>
+                  <variable name="iAlarmLeg">
+                    <type>
+                      <INT />
+                    </type>
+                  </variable>
+                </outputVars>
+                <localVars constant="true">
+                  <variable name="T_STEP">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="0.02" />
+                    </initialValue>
+                  </variable>
+                  <variable name="T_SWING">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="0.7" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> s</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="HALF_STEP">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="0.06" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> largest distance of a foot from neutral, m</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="HALF_TURN">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="0.12" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> the same as an angle around the body, rad</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="REACH">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="0.07" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> no carrying foot may be further from neutral than this, m</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="V_LIFT">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="0.35" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> m/s</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="V_LOWER">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="0.25" />
+                    </initialValue>
+                  </variable>
+                  <variable name="Z_DEEPEST">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="-0.53" />
+                    </initialValue>
+                  </variable>
+                </localVars>
+                <localVars>
+                  <variable name="xInit">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="iSettle">
+                    <type>
+                      <INT />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> groups that already stand in the neutral position</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="iActGait">
+                    <type>
+                      <INT />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="1" />
+                    </initialValue>
+                  </variable>
+                  <variable name="rStepX">
+                    <type>
+                      <REAL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> body motion during this phase</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="rStepY">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rStepA">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rTime">
+                    <type>
+                      <REAL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> progress of the swing, 0..1</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="rPart">
+                    <type>
+                      <REAL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> smoothed progress</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="rOldPart">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rSign">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="1.0" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> -1: the swing runs backwards after a collision</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="arFromX">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                  </variable>
+                  <variable name="arFromY">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                  </variable>
+                  <variable name="arToX">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                  </variable>
+                  <variable name="arToY">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                  </variable>
+                  <variable name="axDown">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <BOOL />
+                        </baseType>
+                      </array>
+                    </type>
+                  </variable>
+                  <variable name="iTimed">
+                    <type>
+                      <INT />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="-1" />
+                    </initialValue>
+                  </variable>
+                  <variable name="tonStep">
+                    <type>
+                      <derived name="TON" />
+                    </type>
+                  </variable>
+                  <variable name="rScale">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rHalf">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rNx">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rNy">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rDx">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rDy">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rDa">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rDz">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="xFits">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="k">
+                    <type>
+                      <INT />
+                    </type>
+                  </variable>
+                  <variable name="iBusy">
+                    <type>
+                      <INT />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> leg that is not ready yet</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="i">
+                    <type>
+                      <INT />
+                    </type>
+                  </variable>
+                </localVars>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> Gait generator. The legs form groups. One group is raised at a time and moves forward while the other
+   feet push the body. The next group may lift only after every foot of this one has reported contact.
+   All positions are foot positions in the body frame. </xhtml>
+                </documentation>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">xPhase := FALSE;
+iAlarm := AL_NONE;
+IF NOT xInit THEN
+    FOR i := 1 TO 6 DO
+        arX[i] := (HIP_RADIUS + FOOT_RADIUS) * COS(LEG_ANGLE[i]);
+        arY[i] := (HIP_RADIUS + FOOT_RADIUS) * SIN(LEG_ANGLE[i]);
+    END_FOR
+    xInit := TRUE;
+END_IF
+
+tonStep(IN := xEnable AND iStep = iTimed AND iStep &lt;&gt; GS_STAND, PT := tStepLimit);
+iTimed := iStep;
+
+IF xEnable THEN
+    iBusy := 0;
+    CASE iStep OF
+        GS_STAND:
+            IF xWalk THEN
+                iSettle := 0;
+                iGroup  := 0;
+                iStep   := GS_LOWER;         // the block at the end selects the first group
+            END_IF
+
+        GS_LIFT:
+            FOR i := 1 TO 6 DO
+                IF axSwing[i] THEN
+                    arZ[i] := MIN(LIFT_HEIGHT - BODY_HEIGHT, arZ[i] + V_LIFT * T_STEP);
+                    IF arFz[i] &lt; LIFT_HEIGHT - BODY_HEIGHT - 0.01 OR S_Foot[i] THEN
+                        iBusy := i;
+                    END_IF
+                END_IF
+            END_FOR
+            IF iBusy = 0 AND xPhaseOK THEN
+                rTime := 0.0;
+                rPart := 0.0;
+                rSign := 1.0;
+                iStep := GS_SWING;
+            END_IF
+
+        GS_SWING:
+            rTime    := LIMIT(0.0, rTime + rSign * T_STEP / T_SWING, 1.0);
+            rOldPart := rPart;
+            rPart    := rTime * rTime * (3.0 - 2.0 * rTime);
+            // Carrying feet: exactly the opposite of the body motion, the same for all, so nothing slips
+            rDx := rStepX * (rPart - rOldPart);
+            rDy := rStepY * (rPart - rOldPart);
+            rDa := rStepA * (rPart - rOldPart);
+            // Body height: the mean of the carrying feet returns slowly to the nominal height
+            rDz    := 0.0;
+            rScale := 0.0;
+            FOR i := 1 TO 6 DO
+                IF NOT axSwing[i] THEN
+                    rDz    := rDz - BODY_HEIGHT - arZ[i];
+                    rScale := rScale + 1.0;
+                END_IF
+            END_FOR
+            rDz := LIMIT(-0.0012, rDz / rScale, 0.0012);
+            FOR i := 1 TO 6 DO
+                IF axSwing[i] THEN
+                    arX[i] := arFromX[i] + (arToX[i] - arFromX[i]) * rPart;
+                    arY[i] := arFromY[i] + (arToY[i] - arFromY[i]) * rPart;
+                    IF ABS(arFx[i] - arX[i]) &gt; 0.006 OR ABS(arFy[i] - arY[i]) &gt; 0.006 THEN
+                        iBusy := i;
+                    END_IF
+                    IF S_Foot[i] AND rSign &gt; 0.0 THEN
+                        rSign     := -1.0;           // after the restart the group goes back
+                        iAlarm    := AL_COLLISION;
+                        iAlarmLeg := i;
+                    END_IF
+                ELSE
+                    rNx    := arX[i] - rDx;
+                    rNy    := arY[i] - rDy;
+                    arX[i] := rNx * COS(rDa) + rNy * SIN(rDa);
+                    arY[i] := rNy * COS(rDa) - rNx * SIN(rDa);
+                    arZ[i] := arZ[i] + rDz;
+                END_IF
+            END_FOR
+            IF ((rSign &gt; 0.0 AND rTime &gt;= 1.0) OR (rSign &lt; 0.0 AND rTime &lt;= 0.0)) AND iBusy = 0 AND xPhaseOK THEN
+                FOR i := 1 TO 6 DO
+                    axDown[i] := NOT axSwing[i];
+                END_FOR
+                iStep := GS_LOWER;
+            END_IF
+
+        GS_LOWER:
+            FOR i := 1 TO 6 DO
+                IF iGroup &gt; 0 AND NOT axDown[i] THEN
+                    IF S_Foot[i] THEN
+                        arZ[i]    := arFz[i];        // stop here, whatever the height is
+                        axDown[i] := TRUE;
+                    ELSIF arZ[i] &lt;= Z_DEEPEST THEN
+                        iBusy     := i;
+                        iAlarm    := AL_NO_GROUND;
+                        iAlarmLeg := i;
+                    ELSE
+                        iBusy  := i;
+                        arZ[i] := arZ[i] - V_LOWER * T_STEP;
+                    END_IF
+                END_IF
+            END_FOR
+            IF iBusy = 0 AND (xPhaseOK OR iGroup = 0) THEN
+                xPhase := iGroup &gt; 0;
+                IF iGroup &gt; 0 AND NOT xWalk THEN
+                    iSettle := iSettle + 1;
+                ELSE
+                    iSettle := 0;
+                END_IF
+                IF iSettle &gt; iGroups THEN
+                    iStep := GS_STAND;               // every group has made one step to neutral
+                ELSE
+                    // Next group. The gait changes only at the start of a cycle
+                    iGroup := iGroup + 1;
+                    IF iGroup &gt; iGroups OR iGroup = 1 THEN
+                        iGroup   := 1;
+                        iActGait := iGait;
+                        CASE iActGait OF
+                            GAIT_PAIRS: iGroups := 3;
+                            GAIT_WAVE:  iGroups := 6;
+                        ELSE
+                            iGroups := 2;
+                        END_CASE
+                    END_IF
+                    // Body motion of this phase. A foot is carried for iGroups - 1 phases
+                    rHalf  := INT_TO_REAL(iGroups - 1) / 2.0;
+                    rScale := MAX(1.0, SQRT(rDirX * rDirX + rDirY * rDirY) + ABS(rTurn));
+                    rStepX := 0.0;
+                    rStepY := 0.0;
+                    rStepA := 0.0;
+                    IF xWalk THEN
+                        rStepX := rDirX / rScale * HALF_STEP / rHalf;
+                        rStepY := rDirY / rScale * HALF_STEP / rHalf;
+                        rStepA := rTurn / rScale * HALF_TURN / rHalf;
+                    END_IF
+                    FOR i := 1 TO 6 DO
+                        axSwing[i] := (i - 1) MOD iGroups = iGroup - 1;
+                    END_FOR
+                    FOR i := 1 TO 6 DO
+                        arFromX[i] := arX[i];
+                        arFromY[i] := arY[i];
+                        rNx      := (HIP_RADIUS + FOOT_RADIUS) * COS(LEG_ANGLE[i]);
+                        rNy      := (HIP_RADIUS + FOOT_RADIUS) * SIN(LEG_ANGLE[i]);
+                        rDa      := rStepA * rHalf;
+                        arToX[i] := rNx * COS(rDa) - rNy * SIN(rDa) + rStepX * rHalf;
+                        arToY[i] := rNy * COS(rDa) + rNx * SIN(rDa) + rStepY * rHalf;
+                    END_FOR
+                    // After a change of direction or gait a carrying foot may already be near its limit:
+                    // shorten the step until all of them stay within reach. The raised feet still go to
+                    // their new places, so the next steps are longer again
+                    xFits := FALSE;
+                    FOR k := 1 TO 12 DO
+                        IF NOT xFits THEN
+                            xFits := TRUE;
+                            FOR i := 1 TO 6 DO
+                                IF NOT axSwing[i] THEN
+                                    rNx := arX[i] - rStepX;
+                                    rNy := arY[i] - rStepY;
+                                    rDx := rNx * COS(rStepA) + rNy * SIN(rStepA) - (HIP_RADIUS + FOOT_RADIUS) * COS(LEG_ANGLE[i]);
+                                    rDy := rNy * COS(rStepA) - rNx * SIN(rStepA) - (HIP_RADIUS + FOOT_RADIUS) * SIN(LEG_ANGLE[i]);
+                                    IF rDx * rDx + rDy * rDy &gt; REACH * REACH THEN
+                                        xFits := FALSE;
+                                    END_IF
+                                END_IF
+                            END_FOR
+                            IF NOT xFits THEN
+                                rStepX := rStepX * 0.75;
+                                rStepY := rStepY * 0.75;
+                                rStepA := rStepA * 0.75;
+                            END_IF
+                        END_IF
+                    END_FOR
+                    IF NOT xFits THEN
+                        rStepX := 0.0;
+                        rStepY := 0.0;
+                        rStepA := 0.0;
+                    END_IF
+                    iStep := GS_LIFT;
+                END_IF
+            END_IF
+    END_CASE
+
+    // Supervision: the step is not finished in time. Leg 0: an external simulation has not confirmed it
+    IF tonStep.Q AND iStep = iTimed AND iAlarm = AL_NONE THEN
+        iAlarmLeg := iBusy;
+        CASE iStep OF
+            GS_LIFT:  iAlarm := AL_LIFT;
+            GS_SWING: iAlarm := AL_SWING;
+            GS_LOWER: iAlarm := AL_NO_GROUND;
+        END_CASE
+    END_IF
+END_IF
+</xhtml>
+                </ST>
+              </body>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                  <InterfaceAsPlainText>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Gait generator. The legs form groups. One group is raised at a time and moves forward while the other
+   feet push the body. The next group may lift only after every foot of this one has reported contact.
+   All positions are foot positions in the body frame. *)
+FUNCTION_BLOCK FB_Gait
+VAR_INPUT
+    xEnable   : BOOL;        // FALSE freezes the gait
+    xWalk     : BOOL;        // FALSE: return to the neutral stance and stand
+    iGait     : INT;
+    rDirX     : REAL;        // -1..1
+    rDirY     : REAL;
+    rTurn     : REAL;
+    arFx      : ARRAY[1..6] OF REAL;     // measured positions
+    arFy      : ARRAY[1..6] OF REAL;
+    arFz      : ARRAY[1..6] OF REAL;
+END_VAR
+VAR_OUTPUT
+    arX       : ARRAY[1..6] OF REAL;     // setpoints
+    arY       : ARRAY[1..6] OF REAL;
+    arZ       : ARRAY[1..6] OF REAL := [-0.42, -0.42, -0.42, -0.42, -0.42, -0.42];
+    iStep     : INT := 0;
+    iGroup    : INT := 1;    // group that is or was raised last
+    iGroups   : INT := 2;
+    axSwing   : ARRAY[1..6] OF BOOL;     // leg belongs to the raised group
+    xPhase    : BOOL;        // one scan: a group has landed
+    iAlarm    : INT;
+    iAlarmLeg : INT;
+END_VAR
+VAR CONSTANT
+    T_STEP    : REAL := 0.02;
+    T_SWING   : REAL := 0.7;     // s
+    HALF_STEP : REAL := 0.06;    // largest distance of a foot from neutral, m
+    HALF_TURN : REAL := 0.12;    // the same as an angle around the body, rad
+    REACH     : REAL := 0.07;    // no carrying foot may be further from neutral than this, m
+    V_LIFT    : REAL := 0.35;    // m/s
+    V_LOWER   : REAL := 0.25;
+    Z_DEEPEST : REAL := -0.53;
+END_VAR
+VAR
+    xInit     : BOOL;
+    iSettle   : INT;         // groups that already stand in the neutral position
+    iActGait  : INT := 1;
+    rStepX    : REAL;        // body motion during this phase
+    rStepY    : REAL;
+    rStepA    : REAL;
+    rTime     : REAL;        // progress of the swing, 0..1
+    rPart     : REAL;        // smoothed progress
+    rOldPart  : REAL;
+    rSign     : REAL := 1.0; // -1: the swing runs backwards after a collision
+    arFromX   : ARRAY[1..6] OF REAL;
+    arFromY   : ARRAY[1..6] OF REAL;
+    arToX     : ARRAY[1..6] OF REAL;
+    arToY     : ARRAY[1..6] OF REAL;
+    axDown    : ARRAY[1..6] OF BOOL;
+    iTimed    : INT := -1;
+    tonStep   : TON;
+    rScale    : REAL;
+    rHalf     : REAL;
+    rNx       : REAL;
+    rNy       : REAL;
+    rDx       : REAL;
+    rDy       : REAL;
+    rDa       : REAL;
+    rDz       : REAL;
+    xFits     : BOOL;
+    k         : INT;
+    iBusy     : INT;         // leg that is not ready yet
+    i         : INT;
+END_VAR
+</xhtml>
+                  </InterfaceAsPlainText>
+                </data>
+              </addData>
+            </pou>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+            <pou name="FB_LegFK" pouType="functionBlock">
+              <interface>
+                <inputVars>
+                  <variable name="iLeg">
+                    <type>
+                      <INT />
+                    </type>
+                  </variable>
+                  <variable name="rA1">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rA2">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rA3">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                </inputVars>
+                <outputVars>
+                  <variable name="rX">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rY">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rZ">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                </outputVars>
+                <localVars>
+                  <variable name="rR">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rW">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                </localVars>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> Forward kinematics of one leg: axis values -&gt; foot position in the body frame. </xhtml>
+                </documentation>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">rR := R_IN + rA2 * PANTO / 1000.0;
+rW := LEG_ANGLE[iLeg] + rA3 / 57.2957795;
+rX := HIP_RADIUS * COS(LEG_ANGLE[iLeg]) + rR * COS(rW);
+rY := HIP_RADIUS * SIN(LEG_ANGLE[iLeg]) + rR * SIN(rW);
+rZ := Z_LOW + rA1 * PANTO / 1000.0;
+</xhtml>
+                </ST>
+              </body>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                  <InterfaceAsPlainText>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Forward kinematics of one leg: axis values -&gt; foot position in the body frame. *)
+FUNCTION_BLOCK FB_LegFK
+VAR_INPUT
+    iLeg : INT;
+    rA1  : REAL;
+    rA2  : REAL;
+    rA3  : REAL;
+END_VAR
+VAR_OUTPUT
+    rX   : REAL;
+    rY   : REAL;
+    rZ   : REAL;
+END_VAR
+VAR
+    rR   : REAL;
+    rW   : REAL;
+END_VAR
+</xhtml>
+                  </InterfaceAsPlainText>
+                </data>
+              </addData>
+            </pou>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+            <pou name="FB_LegIK" pouType="functionBlock">
+              <interface>
+                <inputVars>
+                  <variable name="iLeg">
+                    <type>
+                      <INT />
+                    </type>
+                  </variable>
+                  <variable name="rX">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rY">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rZ">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                </inputVars>
+                <outputVars>
+                  <variable name="rA1">
+                    <type>
+                      <REAL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> mm</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="rA2">
+                    <type>
+                      <REAL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> mm</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="rA3">
+                    <type>
+                      <REAL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> degrees</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="xReach">
+                    <type>
+                      <BOOL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> position can be reached</xhtml>
+                    </documentation>
+                  </variable>
+                </outputVars>
+                <localVars>
+                  <variable name="rU">
+                    <type>
+                      <REAL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> along the neutral direction of the leg, from the hip</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="rV">
+                    <type>
+                      <REAL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> across</xhtml>
+                    </documentation>
+                  </variable>
+                </localVars>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> Inverse kinematics of one leg: foot position in the body frame -&gt; axis values.
+   The pantograph separates height and distance, so each axis has its own formula. </xhtml>
+                </documentation>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">rU  := rX * COS(LEG_ANGLE[iLeg]) + rY * SIN(LEG_ANGLE[iLeg]) - HIP_RADIUS;
+rV  := rY * COS(LEG_ANGLE[iLeg]) - rX * SIN(LEG_ANGLE[iLeg]);
+rA1 := (rZ - Z_LOW) / PANTO * 1000.0;
+rA2 := (SQRT(rU * rU + rV * rV) - R_IN) / PANTO * 1000.0;
+rA3 := 90.0;
+IF rU &gt; 0.01 THEN
+    rA3 := ATAN(rV / rU) * 57.2957795;
+END_IF
+xReach := rA1 &gt;= 0.0 AND rA1 &lt;= A1_MAX AND rA2 &gt;= 0.0 AND rA2 &lt;= A2_MAX AND ABS(rA3) &lt;= A3_MAX;
+rA1 := LIMIT(0.0, rA1, A1_MAX);
+rA2 := LIMIT(0.0, rA2, A2_MAX);
+rA3 := LIMIT(-A3_MAX, rA3, A3_MAX);
+</xhtml>
+                </ST>
+              </body>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                  <InterfaceAsPlainText>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Inverse kinematics of one leg: foot position in the body frame -&gt; axis values.
+   The pantograph separates height and distance, so each axis has its own formula. *)
+FUNCTION_BLOCK FB_LegIK
+VAR_INPUT
+    iLeg   : INT;
+    rX     : REAL;
+    rY     : REAL;
+    rZ     : REAL;
+END_VAR
+VAR_OUTPUT
+    rA1    : REAL;       // mm
+    rA2    : REAL;       // mm
+    rA3    : REAL;       // degrees
+    xReach : BOOL;       // position can be reached
+END_VAR
+VAR
+    rU     : REAL;       // along the neutral direction of the leg, from the hip
+    rV     : REAL;       // across
+END_VAR
+</xhtml>
+                  </InterfaceAsPlainText>
+                </data>
+              </addData>
+            </pou>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+            <pou name="FB_Navigator" pouType="functionBlock">
+              <interface>
+                <inputVars>
+                  <variable name="xRun">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                </inputVars>
+                <outputVars>
+                  <variable name="rDirX">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rTurn">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="iState">
+                    <type>
+                      <INT />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="0" />
+                    </initialValue>
+                  </variable>
+                </outputVars>
+                <localVars constant="true">
+                  <variable name="D_TURN">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="0.85" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> from the middle of the robot</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="D_FREE">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="1.4" />
+                    </initialValue>
+                  </variable>
+                </localVars>
+                <localVars>
+                  <variable name="rSide">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="1.0" />
+                    </initialValue>
+                  </variable>
+                  <variable name="rNear">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                </localVars>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> Walks straight ahead and turns away from obstacles that are too high to climb.
+   The camera reports the free distance in three parallel lanes as wide as the robot. </xhtml>
+                </documentation>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">rDirX := 0.0;
+rTurn := 0.0;
+rNear := MIN(I_rDist[2], MIN(I_rDist[1], I_rDist[3]));
+IF xRun THEN
+    CASE iState OF
+        NS_WALK:
+            rDirX := 1.0;
+            IF rNear &lt; D_TURN THEN
+                rSide := 1.0;                        // left, unless the right lane is longer
+                IF I_rDist[3] &gt; I_rDist[1] THEN
+                    rSide := -1.0;
+                END_IF
+                iState := NS_TURN;
+            END_IF
+        NS_TURN:
+            rTurn := rSide;
+            IF rNear &gt; D_FREE THEN
+                iState := NS_WALK;
+            END_IF
+    END_CASE
+ELSE
+    iState := NS_WALK;
+END_IF
+</xhtml>
+                </ST>
+              </body>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                  <InterfaceAsPlainText>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Walks straight ahead and turns away from obstacles that are too high to climb.
+   The camera reports the free distance in three parallel lanes as wide as the robot. *)
+FUNCTION_BLOCK FB_Navigator
+VAR_INPUT
+    xRun   : BOOL;
+END_VAR
+VAR_OUTPUT
+    rDirX  : REAL;
+    rTurn  : REAL;
+    iState : INT := 0;
+END_VAR
+VAR CONSTANT
+    D_TURN : REAL := 0.85;    // from the middle of the robot
+    D_FREE : REAL := 1.4;
+END_VAR
+VAR
+    rSide  : REAL := 1.0;
+    rNear  : REAL;
+END_VAR
+</xhtml>
+                  </InterfaceAsPlainText>
+                </data>
+              </addData>
+            </pou>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+            <pou name="PLC_PRG" pouType="program">
+              <interface>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> Cyclic task, 20 ms. </xhtml>
+                </documentation>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">IF xSimulation THEN
+    PRG_Plant();
+END_IF
+PRG_Hexapod();
+</xhtml>
+                </ST>
+              </body>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                  <InterfaceAsPlainText>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Cyclic task, 20 ms. *)
+PROGRAM PLC_PRG
+VAR
+END_VAR
+</xhtml>
+                  </InterfaceAsPlainText>
+                </data>
+              </addData>
+            </pou>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+            <pou name="PRG_Hexapod" pouType="program">
+              <interface>
+                <localVars>
+                  <variable name="fbGait">
+                    <type>
+                      <derived name="FB_Gait" />
+                    </type>
+                  </variable>
+                  <variable name="fbNav">
+                    <type>
+                      <derived name="FB_Navigator" />
+                    </type>
+                  </variable>
+                  <variable name="fbIK">
+                    <type>
+                      <derived name="FB_LegIK" />
+                    </type>
+                  </variable>
+                  <variable name="fbFK">
+                    <type>
+                      <derived name="FB_LegFK" />
+                    </type>
+                  </variable>
+                  <variable name="rtStart">
+                    <type>
+                      <derived name="R_TRIG" />
+                    </type>
+                  </variable>
+                  <variable name="rtReset">
+                    <type>
+                      <derived name="R_TRIG" />
+                    </type>
+                  </variable>
+                  <variable name="xEnable">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="arFx">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> measured foot positions, body frame</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="arFy">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                  </variable>
+                  <variable name="arFz">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                  </variable>
+                  <variable name="rDirX">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rDirY">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rTurn">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="xReach">
+                    <type>
+                      <BOOL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> all setpoints within the working range</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="tonLampOn">
+                    <type>
+                      <derived name="TON" />
+                    </type>
+                  </variable>
+                  <variable name="tonLampOff">
+                    <type>
+                      <derived name="TON" />
+                    </type>
+                  </variable>
+                  <variable name="i">
+                    <type>
+                      <INT />
+                    </type>
+                  </variable>
+                </localVars>
+                <localVars constant="true">
+                  <variable name="D_BLOCK">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="0.8" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> manual mode: no walking forward below this distance</xhtml>
+                    </documentation>
+                  </variable>
+                </localVars>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> Robot control: modes, alarms, steering, gait and kinematics. </xhtml>
+                </documentation>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">rtStart(CLK := I_Start);
+rtReset(CLK := I_Reset);
+
+// 1. Modes
+IF iAlarm = AL_NONE THEN
+    IF NOT I_EStopOK THEN
+        iAlarm    := AL_ESTOP;
+        iAlarmLeg := 0;
+    ELSIF NOT S_PressureOK THEN
+        iAlarm    := AL_PRESSURE;
+        iAlarmLeg := 0;
+    END_IF
+END_IF
+IF iAlarm &lt;&gt; AL_NONE THEN
+    iMode := MODE_ALARM;
+    IF rtReset.Q AND I_EStopOK AND S_PressureOK THEN
+        iAlarm    := AL_NONE;
+        iAlarmLeg := 0;
+        iMode     := MODE_STOPPED;
+    END_IF
+ELSIF I_Stop THEN
+    IF iMode = MODE_RUNNING THEN
+        iMode := MODE_STOPPING;
+    END_IF
+ELSIF rtStart.Q THEN
+    iMode := MODE_RUNNING;
+END_IF
+xEnable := iMode = MODE_RUNNING OR iMode = MODE_STOPPING;
+
+// 2. Measured foot positions
+FOR i := 1 TO 6 DO
+    fbFK(iLeg := i, rA1 := I_rA1[i], rA2 := I_rA2[i], rA3 := I_rA3[i]);
+    arFx[i] := fbFK.rX;
+    arFy[i] := fbFK.rY;
+    arFz[i] := fbFK.rZ;
+END_FOR
+
+// 3. Steering: camera or operator
+fbNav(xRun := xAuto AND iMode = MODE_RUNNING);
+xBlocked := FALSE;
+IF xAuto THEN
+    rDirX := fbNav.rDirX;
+    rDirY := 0.0;
+    rTurn := fbNav.rTurn;
+ELSE
+    rDirX := LIMIT(-1.0, rCmdX, 1.0);
+    rDirY := LIMIT(-1.0, rCmdY, 1.0);
+    rTurn := LIMIT(-1.0, rCmdTurn, 1.0);
+    IF rDirX &gt; 0.0 AND MIN(I_rDist[2], MIN(I_rDist[1], I_rDist[3])) &lt; D_BLOCK THEN
+        rDirX    := 0.0;
+        xBlocked := TRUE;
+    END_IF
+END_IF
+
+// 4. Gait
+fbGait(xEnable := xEnable,
+       xWalk   := iMode = MODE_RUNNING AND ABS(rDirX) + ABS(rDirY) + ABS(rTurn) &gt; 0.05,
+       iGait   := iSetGait,
+       rDirX   := rDirX,
+       rDirY   := rDirY,
+       rTurn   := rTurn,
+       arFx    := arFx,
+       arFy    := arFy,
+       arFz    := arFz);
+IF fbGait.xPhase THEN
+    iPhases := iPhases + 1;
+    IF iPhases &gt;= 30000 THEN
+        iPhases := 0;
+    END_IF
+END_IF
+IF iMode = MODE_STOPPING AND fbGait.iStep = GS_STAND THEN
+    iMode := MODE_STOPPED;
+END_IF
+
+// 5. Alarms: the first one closes the valves in the same scan
+IF fbGait.iAlarm &lt;&gt; AL_NONE THEN
+    iAlarm    := fbGait.iAlarm;
+    iAlarmLeg := fbGait.iAlarmLeg;
+    iMode     := MODE_ALARM;
+END_IF
+Q_Enable := iMode = MODE_RUNNING OR iMode = MODE_STOPPING;
+
+// 6. Setpoints of the 18 axes
+xReach := TRUE;
+FOR i := 1 TO 6 DO
+    fbIK(iLeg := i, rX := fbGait.arX[i], rY := fbGait.arY[i], rZ := fbGait.arZ[i]);
+    Q_rA1[i] := fbIK.rA1;
+    Q_rA2[i] := fbIK.rA2;
+    Q_rA3[i] := fbIK.rA3;
+    xReach   := xReach AND fbIK.xReach;
+END_FOR
+
+// 7. Signal lamps
+tonLampOn(IN := NOT tonLampOff.Q, PT := T#500MS);
+tonLampOff(IN := tonLampOn.Q, PT := T#500MS);
+Q_LampRun   := Q_Enable;
+Q_LampAlarm := iMode = MODE_ALARM AND NOT tonLampOn.Q;
+</xhtml>
+                </ST>
+              </body>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                  <InterfaceAsPlainText>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Robot control: modes, alarms, steering, gait and kinematics. *)
+PROGRAM PRG_Hexapod
+VAR
+    fbGait     : FB_Gait;
+    fbNav      : FB_Navigator;
+    fbIK       : FB_LegIK;
+    fbFK       : FB_LegFK;
+    rtStart    : R_TRIG;
+    rtReset    : R_TRIG;
+    xEnable    : BOOL;
+    arFx       : ARRAY[1..6] OF REAL;     // measured foot positions, body frame
+    arFy       : ARRAY[1..6] OF REAL;
+    arFz       : ARRAY[1..6] OF REAL;
+    rDirX      : REAL;
+    rDirY      : REAL;
+    rTurn      : REAL;
+    xReach     : BOOL;                    // all setpoints within the working range
+    tonLampOn  : TON;
+    tonLampOff : TON;
+    i          : INT;
+END_VAR
+VAR CONSTANT
+    D_BLOCK    : REAL := 0.8;             // manual mode: no walking forward below this distance
+END_VAR
+</xhtml>
+                  </InterfaceAsPlainText>
+                </data>
+              </addData>
+            </pou>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+            <pou name="PRG_Plant" pouType="program">
+              <interface>
+                <localVars constant="true">
+                  <variable name="T_STEP">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="0.02" />
+                    </initialValue>
+                  </variable>
+                  <variable name="GAIN">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="14.0" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> 1/s, position controller of an axis</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="V_A1">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="125.0" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> mm/s</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="V_A2">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="200.0" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> mm/s</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="V_A3">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="150.0" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> degrees/s</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="LANE">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="0.6" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> the camera looks along three parallel lanes</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="RANGE">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="3.0" />
+                    </initialValue>
+                  </variable>
+                </localVars>
+                <localVars>
+                  <variable name="xInit">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="rX">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="-0.5" />
+                    </initialValue>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> body in the world</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="rY">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="0.0" />
+                    </initialValue>
+                  </variable>
+                  <variable name="rZ">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="0.42" />
+                    </initialValue>
+                  </variable>
+                  <variable name="rYaw">
+                    <type>
+                      <REAL />
+                    </type>
+                    <initialValue>
+                      <simpleValue value="0.0" />
+                    </initialValue>
+                  </variable>
+                  <variable name="arBx">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> feet in the body frame</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="arBy">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                  </variable>
+                  <variable name="arBz">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                  </variable>
+                  <variable name="arWx">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> feet in the world. On the ground: fixed since touchdown</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="arWy">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                  </variable>
+                  <variable name="arGround">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> ground height below the foot</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="axOn">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <BOOL />
+                        </baseType>
+                      </array>
+                    </type>
+                  </variable>
+                  <variable name="arNeed">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <REAL />
+                        </baseType>
+                      </array>
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> body height that this leg asks for</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="rSlip">
+                    <type>
+                      <REAL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> largest distance between a carrying foot and its place, now</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="rSlipMax">
+                    <type>
+                      <REAL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> ... since the start</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="iOn">
+                    <type>
+                      <INT />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> feet on the ground</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="iFalls">
+                    <type>
+                      <INT />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> scans with fewer than three</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="rPath">
+                    <type>
+                      <REAL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> distance walked</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="fbFK">
+                    <type>
+                      <derived name="FB_LegFK" />
+                    </type>
+                  </variable>
+                  <variable name="rBcx">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rBcy">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rWcx">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rWcy">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rNum">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rDen">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rC">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rS">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rU">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rV">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rTop">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="iTop">
+                    <type>
+                      <INT />
+                    </type>
+                  </variable>
+                  <variable name="axUsed">
+                    <type>
+                      <array>
+                        <dimension lower="1" upper="6" />
+                        <baseType>
+                          <BOOL />
+                        </baseType>
+                      </array>
+                    </type>
+                  </variable>
+                  <variable name="rNear">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rFar">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rT1">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="rT2">
+                    <type>
+                      <REAL />
+                    </type>
+                  </variable>
+                  <variable name="i">
+                    <type>
+                      <INT />
+                    </type>
+                  </variable>
+                  <variable name="k">
+                    <type>
+                      <INT />
+                    </type>
+                  </variable>
+                </localVars>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> Robot model for simulation. Fixed step of 20 ms, units m and s.
+   The 18 axes follow their setpoints with a delay. A foot on the ground stays where it is, so the body
+   moves only because the carrying legs move: its position is the best fit of all feet on the ground.
+   The body is always level. Three legs are needed to raise it. </xhtml>
+                </documentation>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">// 1. Axes
+FOR i := 1 TO 6 DO
+    IF NOT xInit THEN
+        I_rA1[i] := (Z_LOW + BODY_HEIGHT) / PANTO * -1000.0;
+        I_rA2[i] := (FOOT_RADIUS - R_IN) / PANTO * 1000.0;
+        I_rA3[i] := 0.0;
+    ELSIF Q_Enable AND NOT xFltPressure THEN
+        IF NOT (xFltLift AND i = 2) THEN
+            I_rA1[i] := I_rA1[i] + LIMIT(-V_A1, (Q_rA1[i] - I_rA1[i]) * GAIN, V_A1) * T_STEP;
+        END_IF
+        I_rA2[i] := I_rA2[i] + LIMIT(-V_A2, (Q_rA2[i] - I_rA2[i]) * GAIN, V_A2) * T_STEP;
+        IF NOT (xFltSwing AND i = 3) THEN
+            I_rA3[i] := I_rA3[i] + LIMIT(-V_A3, (Q_rA3[i] - I_rA3[i]) * GAIN, V_A3) * T_STEP;
+        END_IF
+    END_IF
+    fbFK(iLeg := i, rA1 := I_rA1[i], rA2 := I_rA2[i], rA3 := I_rA3[i]);
+    arBx[i] := fbFK.rX;
+    arBy[i] := fbFK.rY;
+    arBz[i] := fbFK.rZ;
+END_FOR
+
+// 2. Body position: best fit of the feet on the ground
+rC := COS(rYaw);
+rS := SIN(rYaw);
+IF NOT xInit THEN
+    FOR i := 1 TO 6 DO
+        axOn[i] := TRUE;
+        arWx[i] := rX + rC * arBx[i] - rS * arBy[i];
+        arWy[i] := rY + rS * arBx[i] + rC * arBy[i];
+    END_FOR
+    xInit := TRUE;
+END_IF
+iOn  := 0;
+rBcx := 0.0;
+rBcy := 0.0;
+rWcx := 0.0;
+rWcy := 0.0;
+FOR i := 1 TO 6 DO
+    IF axOn[i] THEN
+        iOn  := iOn + 1;
+        rBcx := rBcx + arBx[i];
+        rBcy := rBcy + arBy[i];
+        rWcx := rWcx + arWx[i];
+        rWcy := rWcy + arWy[i];
+    END_IF
+END_FOR
+IF iOn &gt;= 3 THEN
+    rBcx := rBcx / iOn;
+    rBcy := rBcy / iOn;
+    rWcx := rWcx / iOn;
+    rWcy := rWcy / iOn;
+    rNum := 0.0;
+    rDen := 0.0;
+    FOR i := 1 TO 6 DO
+        IF axOn[i] THEN
+            rU   := rC * (arBx[i] - rBcx) - rS * (arBy[i] - rBcy);
+            rV   := rS * (arBx[i] - rBcx) + rC * (arBy[i] - rBcy);
+            rNum := rNum + rU * (arWy[i] - rWcy) - rV * (arWx[i] - rWcx);
+            rDen := rDen + rU * (arWx[i] - rWcx) + rV * (arWy[i] - rWcy);
+        END_IF
+    END_FOR
+    rYaw := rYaw + ATAN(rNum / rDen);
+    IF rYaw &gt; 3.1415927 THEN
+        rYaw := rYaw - 6.2831853;
+    ELSIF rYaw &lt; -3.1415927 THEN
+        rYaw := rYaw + 6.2831853;
+    END_IF
+    rC    := COS(rYaw);
+    rS    := SIN(rYaw);
+    rU    := rWcx - (rC * rBcx - rS * rBcy);
+    rV    := rWcy - (rS * rBcx + rC * rBcy);
+    rPath := rPath + SQRT((rU - rX) * (rU - rX) + (rV - rY) * (rV - rY));
+    rX    := rU;
+    rY    := rV;
+ELSE
+    iFalls := MIN(30000, iFalls + 1);
+END_IF
+rSlip := 0.0;
+FOR i := 1 TO 6 DO
+    rU := rX + rC * arBx[i] - rS * arBy[i];
+    rV := rY + rS * arBx[i] + rC * arBy[i];
+    IF axOn[i] THEN
+        rSlip := MAX(rSlip, SQRT((rU - arWx[i]) * (rU - arWx[i]) + (rV - arWy[i]) * (rV - arWy[i])));
+    ELSE
+        arWx[i] := rU;
+        arWy[i] := rV;
+    END_IF
+    arGround[i] := 0.0;
+    FOR k := 1 TO WORLD_N DO
+        IF arWx[i] &gt; arX0[k] AND arWx[i] &lt; arX1[k] AND arWy[i] &gt; arY0[k] AND arWy[i] &lt; arY1[k] THEN
+            arGround[i] := MAX(arGround[i], arH[k]);
+        END_IF
+    END_FOR
+    arNeed[i] := arGround[i] - arBz[i];
+    axUsed[i] := NOT axOn[i];
+END_FOR
+rSlipMax := MAX(rSlipMax, rSlip);
+
+// 3. Body height: the third highest leg decides. A single leg that pushes more than the others stalls
+IF iOn &gt;= 3 THEN
+    FOR k := 1 TO 3 DO
+        iTop := 0;
+        rTop := -9.0;
+        FOR i := 1 TO 6 DO
+            IF NOT axUsed[i] AND arNeed[i] &gt; rTop THEN
+                rTop := arNeed[i];
+                iTop := i;
+            END_IF
+        END_FOR
+        axUsed[iTop] := TRUE;
+    END_FOR
+    rZ := rTop;
+END_IF
+FOR i := 1 TO 6 DO
+    IF axOn[i] AND arNeed[i] &lt; rZ - 0.004 THEN
+        axOn[i] := FALSE;                            // foot has left the ground
+    ELSIF arNeed[i] &gt;= rZ AND arGround[i] &lt; 0.3 THEN
+        axOn[i]  := TRUE;
+        arBz[i]  := arGround[i] - rZ;                // the ground stops the foot
+        I_rA1[i] := (arBz[i] - Z_LOW) / PANTO * 1000.0;
+    END_IF
+    // A raised foot that runs into a wall gives a contact signal as well
+    S_Foot[i] := axOn[i] OR rZ + arBz[i] &lt; arGround[i];
+END_FOR
+IF xFltFoot THEN
+    S_Foot[5] := FALSE;
+END_IF
+S_PressureOK := NOT xFltPressure;
+
+// 4. Camera: free distance to everything higher than MAX_STEP, in three lanes
+FOR i := 1 TO 3 DO
+    rU := rX - rS * LANE * (2 - i);
+    rV := rY + rC * LANE * (2 - i);
+    I_rDist[i] := RANGE;
+    FOR k := 1 TO WORLD_N DO
+        IF arH[k] &gt; MAX_STEP THEN
+            rNear := -99.0;
+            rFar  := 99.0;
+            IF ABS(rC) &gt; 0.0001 THEN
+                rT1   := (arX0[k] - rU) / rC;
+                rT2   := (arX1[k] - rU) / rC;
+                rNear := MAX(rNear, MIN(rT1, rT2));
+                rFar  := MIN(rFar, MAX(rT1, rT2));
+            ELSIF rU &lt; arX0[k] OR rU &gt; arX1[k] THEN
+                rFar := -99.0;
+            END_IF
+            IF ABS(rS) &gt; 0.0001 THEN
+                rT1   := (arY0[k] - rV) / rS;
+                rT2   := (arY1[k] - rV) / rS;
+                rNear := MAX(rNear, MIN(rT1, rT2));
+                rFar  := MIN(rFar, MAX(rT1, rT2));
+            ELSIF rV &lt; arY0[k] OR rV &gt; arY1[k] THEN
+                rFar := -99.0;
+            END_IF
+            IF rFar &gt; 0.0 AND rNear &lt;= rFar THEN
+                I_rDist[i] := MIN(I_rDist[i], MAX(0.0, rNear));
+            END_IF
+        END_IF
+    END_FOR
+END_FOR
+</xhtml>
+                </ST>
+              </body>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                  <InterfaceAsPlainText>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Robot model for simulation. Fixed step of 20 ms, units m and s.
+   The 18 axes follow their setpoints with a delay. A foot on the ground stays where it is, so the body
+   moves only because the carrying legs move: its position is the best fit of all feet on the ground.
+   The body is always level. Three legs are needed to raise it. *)
+PROGRAM PRG_Plant
+VAR CONSTANT
+    T_STEP   : REAL := 0.02;
+    GAIN     : REAL := 14.0;     // 1/s, position controller of an axis
+    V_A1     : REAL := 125.0;    // mm/s
+    V_A2     : REAL := 200.0;    // mm/s
+    V_A3     : REAL := 150.0;    // degrees/s
+    LANE     : REAL := 0.6;      // the camera looks along three parallel lanes
+    RANGE    : REAL := 3.0;
+END_VAR
+VAR
+    xInit    : BOOL;
+    rX       : REAL := -0.5;     // body in the world
+    rY       : REAL := 0.0;
+    rZ       : REAL := 0.42;
+    rYaw     : REAL := 0.0;
+    arBx     : ARRAY[1..6] OF REAL;      // feet in the body frame
+    arBy     : ARRAY[1..6] OF REAL;
+    arBz     : ARRAY[1..6] OF REAL;
+    arWx     : ARRAY[1..6] OF REAL;      // feet in the world. On the ground: fixed since touchdown
+    arWy     : ARRAY[1..6] OF REAL;
+    arGround : ARRAY[1..6] OF REAL;      // ground height below the foot
+    axOn     : ARRAY[1..6] OF BOOL;
+    arNeed   : ARRAY[1..6] OF REAL;      // body height that this leg asks for
+    rSlip    : REAL;             // largest distance between a carrying foot and its place, now
+    rSlipMax : REAL;             // ... since the start
+    iOn      : INT;              // feet on the ground
+    iFalls   : INT;              // scans with fewer than three
+    rPath    : REAL;             // distance walked
+    fbFK     : FB_LegFK;
+    rBcx     : REAL;
+    rBcy     : REAL;
+    rWcx     : REAL;
+    rWcy     : REAL;
+    rNum     : REAL;
+    rDen     : REAL;
+    rC       : REAL;
+    rS       : REAL;
+    rU       : REAL;
+    rV       : REAL;
+    rTop     : REAL;
+    iTop     : INT;
+    axUsed   : ARRAY[1..6] OF BOOL;
+    rNear    : REAL;
+    rFar     : REAL;
+    rT1      : REAL;
+    rT2      : REAL;
+    i        : INT;
+    k        : INT;
+END_VAR
+</xhtml>
+                  </InterfaceAsPlainText>
+                </data>
+              </addData>
+            </pou>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/pou" handleUnknown="implementation">
+            <pou name="PRG_FluidSIM" pouType="program">
+              <interface>
+                <localVars>
+                  <variable name="xLinked">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="xWasConnected">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="xA">
+                    <type>
+                      <BOOL />
+                    </type>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"> tripod A is the raised group</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="xLift">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="xSwing">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                  <variable name="xLower">
+                    <type>
+                      <BOOL />
+                    </type>
+                  </variable>
+                </localVars>
+                <documentation>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml"> Runs before PLC_PRG. With FluidSIM connected, the push buttons come from the circuit, and a gait step ends
+   only when the cylinders in the circuit have finished it too. The circuit contains one lift cylinder and one
+   swing cylinder for each of the two tripods A (legs 1, 3, 5) and B (legs 2, 4, 6), so the gait is always
+   the tripod gait. Feet, ground and camera stay in PRG_Plant. </xhtml>
+                </documentation>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">xLinked := bFromFluid2.7;
+xA      := PRG_Hexapod.fbGait.iGroup = 1;
+xLift   := Q_Enable AND PRG_Hexapod.fbGait.iStep = GS_LIFT;
+xSwing  := Q_Enable AND PRG_Hexapod.fbGait.iStep = GS_SWING;
+xLower  := Q_Enable AND PRG_Hexapod.fbGait.iStep = GS_LOWER;
+
+IF xLinked THEN
+    tStepLimit := T#15S;                     // the OPC link can stop for a few seconds
+    iSetGait   := GAIT_TRIPOD;
+    I_Start    := bFromFluid1.0;
+    I_Stop     := bFromFluid1.1;
+    I_Reset    := bFromFluid1.2;
+    I_EStopOK  := bFromFluid1.3;             // normally closed contact
+    // Lift: 1S1 A down, 1S2 A up, 3S1 B down, 3S2 B up. Swing: 2S1 A back, 2S2 A front, 4S1 B back, 4S2 B front
+    xPhaseOK   := FALSE;
+    IF xLift THEN
+        xPhaseOK := (xA AND bFromFluid1.5) OR (NOT xA AND bFromFluid1.7);
+    ELSIF xSwing THEN
+        xPhaseOK := (xA AND bFromFluid2.1 AND bFromFluid2.2) OR (NOT xA AND bFromFluid2.0 AND bFromFluid2.3);
+    ELSIF xLower THEN
+        xPhaseOK := (xA AND bFromFluid1.4) OR (NOT xA AND bFromFluid1.6);
+    END_IF
+ELSIF xWasConnected THEN
+    I_Start    := FALSE;
+    I_Stop     := FALSE;
+    I_Reset    := FALSE;
+    I_EStopOK  := TRUE;
+    xPhaseOK   := TRUE;
+    tStepLimit := T#3S;
+END_IF
+xWasConnected := xLinked;
+
+// Both coils of a 5/3 valve off: the cylinder is shut in and stops
+bToFluid1.0 := xLift AND xA;                 // A up
+bToFluid1.1 := xLower AND xA;                // A down
+bToFluid1.2 := xLift AND NOT xA;             // B up
+bToFluid1.3 := xLower AND NOT xA;            // B down
+bToFluid1.4 := xSwing AND xA;                // A forward
+bToFluid1.5 := xSwing AND NOT xA;            // A back: tripod A pushes the body
+bToFluid1.6 := xSwing AND NOT xA;            // B forward
+bToFluid1.7 := xSwing AND xA;                // B back
+bToFluid2.0 := Q_LampRun;
+bToFluid2.1 := Q_LampAlarm;
+</xhtml>
+                </ST>
+              </body>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                  <InterfaceAsPlainText>
+                    <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Runs before PLC_PRG. With FluidSIM connected, the push buttons come from the circuit, and a gait step ends
+   only when the cylinders in the circuit have finished it too. The circuit contains one lift cylinder and one
+   swing cylinder for each of the two tripods A (legs 1, 3, 5) and B (legs 2, 4, 6), so the gait is always
+   the tripod gait. Feet, ground and camera stay in PRG_Plant. *)
+PROGRAM PRG_FluidSIM
+VAR
+    xLinked       : BOOL;
+    xWasConnected : BOOL;
+    xA            : BOOL;        // tripod A is the raised group
+    xLift         : BOOL;
+    xSwing        : BOOL;
+    xLower        : BOOL;
+END_VAR
+</xhtml>
+                  </InterfaceAsPlainText>
+                </data>
+              </addData>
+            </pou>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/libraries" handleUnknown="implementation">
+            <Libraries>
+              <Library Name="#IoStandard" Namespace="IoStandard" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="true" DefaultResolution="IoStandard, 3.5.10.0 (System)" />
+              <Library Name="#3SLicense" Namespace="_3S_LICENSE" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="false" DefaultResolution="3SLicense, 0.0.0.0 (3S - Smart Software Solutions GmbH)" ResolverGuid="97c3b452-d9fa-4ac2-9d0c-3d420aa6d95b" />
+              <Library Name="#BreakpointLogging" Namespace="BPLog" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="false" DefaultResolution="Breakpoint Logging Functions, 3.5.5.0 (3S - Smart Software Solutions GmbH)" />
+              <Library Name="#Standard" Namespace="Standard" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="false" LinkAllContent="false" DefaultResolution="Standard, * (System)" />
+              <Library Name="#IecVarAccess" Namespace="IecVarAccessLibrary" HideWhenReferencedAsDependency="false" PublishSymbolsInContainer="false" SystemLibrary="true" LinkAllContent="false" DefaultResolution="IecVarAccess, 3.3.1.20 (System)" />
+              <addData />
+            </Libraries>
+          </data>
+        </addData>
+      </resource>
+    </data>
+  </addData>
+</project>
