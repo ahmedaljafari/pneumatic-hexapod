@@ -6,7 +6,7 @@ A PLC program in Structured Text that lets a six-legged pneumatic robot walk, tu
 
 18 pneumatic axes, inverse kinematics, three gaits with ground contact, and a simple camera navigation, all in the PLC. CODESYS compiles the `.st` files, and a small compiler in this repository translates them to JavaScript for the 3D view and the automated tests. There is no second, hand-written copy of the logic.
 
-**Try it:** download [docs/index.html](docs/index.html) and open it in a browser. It is one file, without libraries or a server. Press **Start** and the camera steers. Use the pad to steer yourself, change the gait while the robot walks, or tick a fault.
+**Try it:** [open the simulation in your browser](https://ahmedaljafari.github.io/pneumatic-hexapod/), or download [docs/index.html](docs/index.html). It is one file, without libraries or a server. Press **Start** and the camera steers. Use the pad to steer yourself, change the gait while the robot walks, or tick a fault.
 
 ## How it walks
 
@@ -175,3 +175,7 @@ pwsh tools/codesys.ps1 link
 ## Source
 
 The idea comes from Stefan Hesse, *99 Examples of Pneumatic Applications*, Blue Digest on Automation, Festo, 2000, Example 29, p. 43: a six-legged research robot with 18 driven axes, pantograph legs and a camera. The program, the dimensions, the robot model and the 3D scene are not from the book. The book lists single pilot valves and flow control valves for the drives. This project uses positioning axes with proportional valves instead, because feet that push the body together need coordinated positions. The drives are also arranged differently: here a vertical cylinder and a horizontal slide move the pantograph. This project is not affiliated with Festo.
+
+## License
+
+[MIT](LICENSE)

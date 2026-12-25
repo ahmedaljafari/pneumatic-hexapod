@@ -2,6 +2,7 @@
   "name": "pneumatic-hexapod",
   "version": "1.0.0",
   "description": "Walking control for a six-legged pneumatic robot in Structured Text, and a 3D simulation that runs the same code",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
