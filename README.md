@@ -8,6 +8,10 @@ A PLC program in Structured Text that lets a six-legged pneumatic robot walk, tu
 
 **Try it:** [open the simulation in your browser](https://ahmedaljafari.github.io/pneumatic-hexapod/), or download [docs/index.html](docs/index.html). It is one file, without libraries or a server. Press **Start** and the camera steers. Use the pad to steer yourself, change the gait while the robot walks, or tick a fault.
 
+**Video:** [watch one linked run](https://ahmedaljafari.github.io/pneumatic-hexapod/video.mp4) (65 s, no sound). The circuit was recorded in FluidSIM 6 while it was linked to the PLC program in CODESYS. The 3D view replays the signals logged in the same run.
+
+[![Video: 3D simulation and FluidSIM circuit in the same run](docs/video.jpg)](https://ahmedaljafari.github.io/pneumatic-hexapod/video.mp4)
+
 ## How it walks
 
 1. The gait generator raises one group of legs. The other feet stay on the ground and carry the robot.
